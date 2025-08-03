@@ -4,7 +4,9 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { trpc } from '@/utils/trpc';
+import { TeacherRegistrationForm } from './TeacherRegistrationForm';
 import type { Teacher, TeacherLoginInput } from '../../../server/src/schema';
 
 interface LoginFormProps {
@@ -18,6 +20,7 @@ export function LoginForm({ onLogin }: LoginFormProps) {
   });
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [isRegisterDialogOpen, setIsRegisterDialogOpen] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -88,6 +91,23 @@ export function LoginForm({ onLogin }: LoginFormProps) {
           <p>Demo login:</p>
           <p>Username: <span className="font-mono bg-gray-100 px-1 rounded">teacher1</span></p>
           <p>Password: <span className="font-mono bg-gray-100 px-1 rounded">password</span></p>
+        </div>
+
+        {/* Teacher Registration Dialog */}
+        <div className="mt-6 text-center">
+          <Dialog open={isRegisterDialogOpen} onOpenChange={setIsRegisterDialogOpen}>
+            <DialogTrigger asChild>
+              <Button variant="link" className="text-blue-600 hover:text-blue-800">
+                Belum punya akun? Daftar Guru Baru
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="max-w-2xl">
+              <DialogHeader>
+                <DialogTitle>Registrasi Guru Baru</DialogTitle>
+              </DialogHeader>
+              <TeacherRegistrationForm onSuccess={() => setIsRegisterDialogOpen(false)} />
+            </DialogContent>
+          </Dialog>
         </div>
       </CardContent>
     </Card>

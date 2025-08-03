@@ -9,6 +9,7 @@ import { z } from 'zod';
 // Import schemas
 import {
   teacherLoginInputSchema,
+  createTeacherInputSchema,
   createStudentInputSchema,
   updateStudentInputSchema,
   getStudentsByClassInputSchema,
@@ -24,6 +25,7 @@ import {
 
 // Import handlers
 import { loginTeacher } from './handlers/auth_login';
+import { createTeacher } from './handlers/create_teacher';
 import { createStudent } from './handlers/create_student';
 import { getAllStudents, getStudentsByClass, getStudentById } from './handlers/get_students';
 import { updateStudent } from './handlers/update_student';
@@ -60,6 +62,11 @@ const appRouter = router({
   loginTeacher: publicProcedure
     .input(teacherLoginInputSchema)
     .mutation(({ input }) => loginTeacher(input)),
+
+  // Teacher Management
+  createTeacher: publicProcedure
+    .input(createTeacherInputSchema)
+    .mutation(({ input }) => createTeacher(input)),
 
   // Student Management
   createStudent: publicProcedure
