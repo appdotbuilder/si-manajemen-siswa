@@ -1,18 +1,33 @@
 
+import { db } from '../db';
+import { dailyJournalsTable } from '../db/schema';
 import { type CreateDailyJournalInput, type DailyJournal } from '../schema';
 
-export async function createDailyJournal(input: CreateDailyJournalInput): Promise<DailyJournal> {
-    // This is a placeholder declaration! Real code should be implemented here.
-    // The goal of this handler is creating daily journal entries for class progress tracking
-    return Promise.resolve({
-        id: 1,
+export const createDailyJournal = async (input: CreateDailyJournalInput): Promise<DailyJournal> => {
+  try {
+    // Insert daily journal record
+    const result = await db.insert(dailyJournalsTable)
+      .values({
         class_name: input.class_name,
         batch_year: input.batch_year,
-        journal_date: input.journal_date,
+        journal_date: input.journal_date.toISOString().split('T')[0], // Convert Date to YYYY-MM-DD string
         material_topic: input.material_topic,
         content: input.content,
-        teacher_id: input.teacher_id,
-        created_at: new Date(),
-        updated_at: new Date()
-    });
-}
+        teacher_id: input.teacher_id
+      })
+      .returning()
+      .execute();
+
+    const journal = result[0];
+    return {
+      ...journal,
+      // Convert date string back to Date object
+      journal_date: new Date(journal.journal_date),
+      created_at: journal.created_at,
+      updated_at: journal.updated_at
+    };
+  } catch (error) {
+    console.error('Daily journal creation failed:', error);
+    throw error;
+  }
+};

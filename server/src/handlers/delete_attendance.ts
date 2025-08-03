@@ -1,6 +1,17 @@
 
+import { db } from '../db';
+import { attendanceTable } from '../db/schema';
+import { eq } from 'drizzle-orm';
+
 export async function deleteAttendance(id: number): Promise<{ success: boolean }> {
-    // This is a placeholder declaration! Real code should be implemented here.
-    // The goal of this handler is deleting an attendance record from the database
-    return Promise.resolve({ success: true });
+  try {
+    const result = await db.delete(attendanceTable)
+      .where(eq(attendanceTable.id, id))
+      .execute();
+
+    return { success: true };
+  } catch (error) {
+    console.error('Attendance deletion failed:', error);
+    throw error;
+  }
 }

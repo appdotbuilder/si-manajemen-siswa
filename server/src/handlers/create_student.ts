@@ -1,11 +1,13 @@
 
+import { db } from '../db';
+import { studentsTable } from '../db/schema';
 import { type CreateStudentInput, type Student } from '../schema';
 
-export async function createStudent(input: CreateStudentInput): Promise<Student> {
-    // This is a placeholder declaration! Real code should be implemented here.
-    // The goal of this handler is creating a new student record in the database
-    return Promise.resolve({
-        id: 1,
+export const createStudent = async (input: CreateStudentInput): Promise<Student> => {
+  try {
+    // Insert student record
+    const result = await db.insert(studentsTable)
+      .values({
         student_id: input.student_id,
         full_name: input.full_name,
         class_name: input.class_name,
@@ -13,9 +15,19 @@ export async function createStudent(input: CreateStudentInput): Promise<Student>
         gender: input.gender,
         address: input.address,
         phone_number: input.phone_number,
-        birth_date: input.birth_date,
-        is_active: true,
-        created_at: new Date(),
-        updated_at: new Date()
-    });
-}
+        birth_date: input.birth_date ? input.birth_date.toISOString().split('T')[0] : null
+      })
+      .returning()
+      .execute();
+
+    // Convert birth_date string back to Date object for return
+    const student = result[0];
+    return {
+      ...student,
+      birth_date: student.birth_date ? new Date(student.birth_date) : null
+    };
+  } catch (error) {
+    console.error('Student creation failed:', error);
+    throw error;
+  }
+};
